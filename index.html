@@ -105,11 +105,22 @@
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: pointer;
+      transform: rotateX(0deg);
+    }
+    .card-3d.saloon-spin {
+      animation: saloonSpin 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .card-3d.flipped {
       transform: rotateX(180deg);
+    }
+    @keyframes saloonSpin {
+      0%   { transform: rotateX(0deg); }
+      28%  { transform: rotateX(540deg); }
+      54%  { transform: rotateX(450deg); }
+      76%  { transform: rotateX(920deg); }
+      90%  { transform: rotateX(885deg); }
+      100% { transform: rotateX(900deg); }
     }
     .card-face {
       position: absolute;
@@ -161,8 +172,20 @@
       width: 68px;
       height: 68px;
     }
+    .crados-player-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #0b1628;
+      background: var(--gold-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .crados-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       color: var(--gold-light);
       text-transform: uppercase;
@@ -407,9 +430,10 @@
                 <div class="status">${hasDrawn ? 'A déjà tiré' : 'Clique pour tirer'}</div>
               </div>
               <div class="card-face card-back">
+                <div class="crados-player-tag">${escapeHtml(name)}</div>
                 ${getCradosSvg(i)}
                 <div class="crados-label">${cardInfo.title}</div>
-                <div class="crados-hint">Ouverture de la roue...</div>
+                <div class="crados-hint">Carte figée 3s...</div>
               </div>
             </div>
           </div>
@@ -423,14 +447,32 @@
       }[m]));
     }
 
+    let cardRevealLock = false;
+
     function onCardClick(index) {
+      if (cardRevealLock) return;
+      cardRevealLock = true;
+
       const name = data.names[index];
       const cardEl = document.getElementById(`card-${index}`);
-      if (cardEl) cardEl.classList.add('flipped');
+      if (cardEl) {
+        cardEl.classList.remove('flipped', 'saloon-spin');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('saloon-spin');
+      }
+
+      // 1800ms de rotation façon portes de saloon + 3000ms figé sur la carte Crados = 4800ms
+      setTimeout(() => {
+        if (cardEl) {
+          cardEl.classList.remove('saloon-spin');
+          cardEl.classList.add('flipped');
+        }
+      }, 1800);
 
       setTimeout(() => {
+        cardRevealLock = false;
         openWheelFor(name);
-      }, 650);
+      }, 4800);
     }
 
     function getTakenTargets() {
