@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrenchGiving — Père Noël Secret</title>
+  <style>
+    :root {
+      --bg-dark: #071326;
+      --bg-mid: #0d2547;
+      --bg-light: #163a6b;
+      --gold: #f4c95d;
+      --gold-light: #ffe08a;
+      --accent: #38bdf8;
+      --pink: #fb7185;
+      --green: #34d399;
+      --glass: rgba(10, 25, 50, 0.72);
+      --border: rgba(125, 211, 252, 0.35);
+      --text: #f0f7ff;
+      --muted: #94b3d4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.22), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.18), transparent 45%),
+        linear-gradient(160deg, var(--bg-dark) 0%, var(--bg-mid) 50%, var(--bg-light) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+    }
+    header p {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, #d49b1a 100%);
+      color: #0b1628;
+      border-color: transparent;
+    }
+    .btn-gold:hover { background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%); }
+    .btn-danger {
+      background: rgba(225, 29, 72, 0.25);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    /* MUR DES PARTICIPANTS */
+    .wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 18px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .card-scene {
+      perspective: 900px;
+      height: 150px;
+    }
+    .card-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .card-3d.flipped {
+      transform: rotateX(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+    .card-front {
+      background: linear-gradient(145deg, rgba(19, 47, 87, 0.92), rgba(10, 26, 52, 0.95));
+    }
+    .card-front .name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-front .status {
+      font-size: 0.78rem;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+    }
+    .card-scene.has-drawn .card-front {
+      opacity: 0.72;
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .card-scene.has-drawn .card-front .status {
+      background: rgba(52, 211, 153, 0.2);
+      color: #a7f3d0;
+    }
+
+    .card-back {
+      transform: rotateX(180deg);
+      background: linear-gradient(145deg, #2d1b4e, #1b3b6f);
+      border: 2px solid var(--gold);
+      gap: 6px;
+    }
+    .crados-svg {
+      width: 68px;
+      height: 68px;
+    }
+    .crados-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .crados-hint {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+    }
+
+    /* MODALES */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 12, 26, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: linear-gradient(160deg, #0f274a 0%, #091830 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal h2 {
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+    .modal .sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      margin: 0 auto 18px;
+    }
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--gold-light);
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+      z-index: 3;
+    }
+    canvas#wheelCanvas {
+      width: 310px;
+      height: 310px;
+      border-radius: 50%;
+      border: 4px solid var(--gold);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-box .target-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-top: 4px;
+    }
+
+    /* ADMIN */
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      padding: 12px;
+      font-size: 0.95rem;
+      margin: 12px 0;
+      outline: none;
+    }
+    .admin-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      top: -10px;
+      z-index: 99;
+      pointer-events: none;
+      animation: fall 2.6s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FrenchGiving — Père Noël Secret</h1>
+    <p>Clique sur ton prénom pour retourner ta carte Crados et lancer la roue du tirage</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn" onclick="openAdmin()">Gérer les participants</button>
+    <button class="btn btn-danger" onclick="resetDraws()">Réinitialiser les tirages</button>
+  </div>
+
+  <main class="wall" id="wall"></main>
+
+  <!-- MODALE ROUE -->
+  <div class="modal-backdrop" id="wheelModal">
+    <div class="modal">
+      <h2 id="wheelTitle">Tirage</h2>
+      <p class="sub" id="wheelSub">Les personnes déjà tirées apparaissent en grisé sur la roue.</p>
+
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="310" height="310"></canvas>
+      </div>
+
+      <button class="btn btn-gold" id="spinBtn" onclick="spinWheel()">Lancer la roue</button>
+
+      <div class="result-box" id="resultBox">
+        <div>Tu dois offrir un cadeau à :</div>
+        <div class="target-name" id="resultName">—</div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <button class="btn" onclick="closeWheel()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE ADMIN -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <h2>Liste des participants</h2>
+      <p class="sub">Un prénom par ligne. Modifier la liste réinitialise les tirages en cours.</p>
+      <textarea id="participantsInput"></textarea>
+      <div class="admin-actions">
+        <button class="btn btn-gold" onclick="saveParticipants()">Enregistrer</button>
+        <button class="btn" onclick="closeAdmin()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'frenchgiving_secret_santa_v1';
+    const DEFAULT_NAMES = [
+      'Alice', 'Lucas', 'Chloé', 'Mathis',
+      'Léa', 'Hugo', 'Camille', 'Théo',
+      'Manon', 'Nathan', 'Inès', 'Enzo'
+    ];
+
+    const CRADOS_CARDS = [
+      { title: 'Morve-Cool', bg: '#7c3aed', skin: '#86efac', accent: '#f43f5e' },
+      { title: 'Bave-Man', bg: '#2563eb', skin: '#fde047', accent: '#38bdf8' },
+      { title: 'Pustule-Star', bg: '#db2777', skin: '#fca5a5', accent: '#a3e635' },
+      { title: 'Chaussette-Z', bg: '#0d9488', skin: '#fcd34d', accent: '#fb7185' },
+      { title: 'Rot-Boogie', bg: '#ea580c', skin: '#bef264', accent: '#facc15' },
+      { title: 'Crasse-Kid', bg: '#4f46e5', skin: '#f9a8d4', accent: '#22d3ee' }
+    ];
+
+    const SLICE_COLORS = [
+      '#0284c7', '#1d4ed8', '#0e7490', '#2563eb',
+      '#0369a1', '#3b82f6', '#0f766e', '#4338ca'
+    ];
+
+    let data = loadData();
+    let currentGiver = null;
+    let wheelAngle = 0;
+    let isSpinning = false;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.names) && parsed.names.length >= 2) return parsed;
+        }
+      } catch (e) {}
+      return { names: [...DEFAULT_NAMES], assignments: {} };
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getCradosSvg(index) {
+      const c = CRADOS_CARDS[index % CRADOS_CARDS.length];
+      return `
+        <svg class="crados-svg" viewBox="0 0 80 80" aria-hidden="true">
+          <rect x="4" y="4" width="72" height="72" rx="14" fill="${c.bg}" stroke="#ffe08a" stroke-width="3"/>
+          <circle cx="40" cy="40" r="22" fill="${c.skin}" stroke="#111" stroke-width="2.5"/>
+          <circle cx="32" cy="34" r="5" fill="#fff" stroke="#111" stroke-width="2"/>
+          <circle cx="49" cy="34" r="6" fill="#fff" stroke="#111" stroke-width="2"/>
+          <circle cx="33" cy="35" r="2" fill="#111"/>
+          <circle cx="48" cy="33" r="2.2" fill="#111"/>
+          <path d="M28 50 Q40 60 52 48" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+          <path d="M36 44 Q38 56 35 61" fill="none" stroke="${c.accent}" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="22" cy="22" r="4" fill="${c.accent}"/>
+          <circle cx="60" cy="58" r="3.5" fill="#ffe08a"/>
+        </svg>
+      `;
+    }
+
+    function renderWall() {
+      const wall = document.getElementById('wall');
+      wall.innerHTML = data.names.map((name, i) => {
+        const hasDrawn = Boolean(data.assignments[name]);
+        const cardInfo = CRADOS_CARDS[i % CRADOS_CARDS.length];
+        return `
+          <div class="card-scene ${hasDrawn ? 'has-drawn' : ''}">
+            <div class="card-3d" id="card-${i}" onclick="onCardClick(${i})">
+              <div class="card-face card-front">
+                <div class="name">${escapeHtml(name)}</div>
+                <div class="status">${hasDrawn ? 'A déjà tiré' : 'Clique pour tirer'}</div>
+              </div>
+              <div class="card-face card-back">
+                ${getCradosSvg(i)}
+                <div class="crados-label">${cardInfo.title}</div>
+                <div class="crados-hint">Ouverture de la roue...</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+      }[m]));
+    }
+
+    function onCardClick(index) {
+      const name = data.names[index];
+      const cardEl = document.getElementById(`card-${index}`);
+      if (cardEl) cardEl.classList.add('flipped');
+
+      setTimeout(() => {
+        openWheelFor(name);
+      }, 650);
+    }
+
+    function getTakenTargets() {
+      return new Set(Object.values(data.assignments));
+    }
+
+    function getEligibleTargets(giver) {
+      const taken = getTakenTargets();
+      return data.names.filter(n => n !== giver && !taken.has(n));
+    }
+
+    function openWheelFor(giver) {
+      currentGiver = giver;
+      document.getElementById('wheelTitle').textContent = `Tirage de ${giver}`;
+      const resultBox = document.getElementById('resultBox');
+      const spinBtn = document.getElementById('spinBtn');
+
+      if (data.assignments[giver]) {
+        document.getElementById('wheelSub').textContent = 'Tu as déjà effectué ton tirage.';
+        document.getElementById('resultName').textContent = data.assignments[giver];
+        resultBox.classList.add('show');
+        spinBtn.style.display = 'none';
+      } else {
+        document.getElementById('wheelSub').textContent = 'Les personnes déjà tirées apparaissent grisées et ne peuvent plus tomber.';
+        resultBox.classList.remove('show');
+        spinBtn.style.display = 'inline-flex';
+        spinBtn.disabled = false;
+      }
+
+      drawWheel();
+      document.getElementById('wheelModal').classList.add('open');
+    }
+
+    function closeWheel() {
+      document.getElementById('wheelModal').classList.remove('open');
+      renderWall();
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 4;
+      const count = data.names.length;
+      const arc = (2 * Math.PI) / count;
+      const taken = getTakenTargets();
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      data.names.forEach((name, i) => {
+        const start = wheelAngle + i * arc;
+        const end = start + arc;
+        const isDisabled = name === currentGiver || taken.has(name);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = isDisabled ? '#334155' : SLICE_COLORS[i % SLICE_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = isDisabled ? '#94a3b8' : '#ffffff';
+        ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(name, radius - 14, 5);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
+      ctx.fillStyle = '#091830';
+      ctx.fill();
+      ctx.strokeStyle = '#ffe08a';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (isSpinning || !currentGiver || data.assignments[currentGiver]) return;
+
+      const eligible = getEligibleTargets(currentGiver);
+      if (eligible.length === 0) {
+        alert('Plus personne de disponible ! Réinitialisez les tirages si besoin.');
+        return;
+      }
+
+      // Logique anti-impasse pour éviter que le dernier joueur ne tombe sur lui-même
+      const remainingGivers = data.names.filter(n => !data.assignments[n] && n !== currentGiver);
+      let chosen = eligible[Math.floor(Math.random() * eligible.length)];
+      if (remainingGivers.length === 1 && eligible.includes(remainingGivers[0])) {
+        chosen = remainingGivers[0];
+      }
+
+      const targetIndex = data.names.indexOf(chosen);
+      const count = data.names.length;
+      const arc = (2 * Math.PI) / count;
+      const pointerAngle = -Math.PI / 2;
+      const sliceCenter = targetIndex * arc + arc / 2;
+      const targetMod = (pointerAngle - sliceCenter + 4 * Math.PI) % (2 * Math.PI);
+      const currentMod = ((wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const extraSpins = 6 * 2 * Math.PI;
+      const delta = extraSpins + ((targetMod - currentMod + 2 * Math.PI) % (2 * Math.PI));
+
+      const startAngle = wheelAngle;
+      const duration = 3600;
+      const startTime = performance.now();
+      isSpinning = true;
+      document.getElementById('spinBtn').disabled = true;
+
+      function animate(now) {
+        const t = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + delta * eased;
+        drawWheel();
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          data.assignments[currentGiver] = chosen;
+          saveData();
+          document.getElementById('resultName').textContent = chosen;
+          document.getElementById('resultBox').classList.add('show');
+          document.getElementById('spinBtn').style.display = 'none';
+          launchConfetti();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function launchConfetti() {
+      const colors = ['#ffe08a', '#38bdf8', '#fb7185', '#34d399', '#ffffff'];
+      for (let i = 0; i < 45; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+    }
+
+    function openAdmin() {
+      document.getElementById('participantsInput').value = data.names.join('\n');
+      document.getElementById('adminModal').classList.add('open');
+    }
+    function closeAdmin() {
+      document.getElementById('adminModal').classList.remove('open');
+    }
+    function saveParticipants() {
+      const raw = document.getElementById('participantsInput').value;
+      const names = [...new Set(raw.split('\n').map(s => s.trim()).filter(Boolean))];
+      if (names.length < 2) {
+        alert('Il faut au moins 2 participants.');
+        return;
+      }
+      data = { names, assignments: {} };
+      saveData();
+      closeAdmin();
+      renderWall();
+    }
+
+    function resetDraws() {
+      if (!confirm('Réinitialiser tous les tirages ?')) return;
+      data.assignments = {};
+      saveData();
+      renderWall();
+    }
+
+    renderWall();
+  </script>
+</body>
+</html>
