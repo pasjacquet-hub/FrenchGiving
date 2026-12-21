@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FrenchGiving — Père Noël Secret</title>
+  <title>FriendGiving — Père Noël Secret</title>
   <style>
     :root {
       --bg-dark: #071326;
@@ -87,6 +87,24 @@
       color: #fecdd3;
     }
 
+    /* BANDEAU RÉSULTAT */
+    .banner-result {
+      max-width: 1120px;
+      margin: 0 auto 20px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(10, 35, 68, 0.92);
+      border: 2px solid var(--gold-light);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+    .banner-result.show { display: flex; }
+    .banner-result strong { color: var(--gold-light); font-size: 1.15rem; }
+
     /* MUR DES PARTICIPANTS */
     .wall {
       display: grid;
@@ -141,7 +159,7 @@
       background: linear-gradient(145deg, rgba(19, 47, 87, 0.92), rgba(10, 26, 52, 0.95));
     }
     .card-front .name {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--text);
     }
@@ -164,39 +182,63 @@
 
     .card-back {
       transform: rotateX(180deg);
-      background: linear-gradient(145deg, #2d1b4e, #1b3b6f);
+      background: linear-gradient(145deg, #163a6b, #0b1f3d);
       border: 2px solid var(--gold);
-      gap: 6px;
+      gap: 8px;
     }
-    .crados-svg {
-      width: 68px;
-      height: 68px;
-    }
-    .crados-player-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
+    .card-back-name {
+      font-size: 1.05rem;
+      font-weight: 900;
       color: #0b1628;
       background: var(--gold-light);
-      padding: 2px 8px;
-      border-radius: 999px;
+      padding: 5px 14px;
+      border-radius: 8px;
+      border: 2px solid #111;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .crados-label {
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: var(--gold-light);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .crados-hint {
-      font-size: 0.7rem;
+    .card-back-hint {
+      font-size: 0.78rem;
       color: #cbd5e1;
     }
 
-    /* MODALES */
+    /* SCINTILLEMENT & EFFET FINAL */
+    .card-scene.shimmer .card-3d {
+      animation: wallShimmer 0.24s ease-in-out infinite alternate;
+    }
+    .card-scene.shimmer .card-front,
+    .card-scene.shimmer .card-back {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 24px rgba(255, 224, 138, 0.9), 0 0 42px rgba(56, 189, 248, 0.55);
+      filter: brightness(1.25);
+    }
+    @keyframes wallShimmer {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06); }
+    }
+
+    .card-scene.chosen-target .card-front,
+    .card-scene.chosen-target .card-back {
+      border: 3px solid var(--gold-light);
+      box-shadow: 0 0 32px rgba(255, 224, 138, 0.95), 0 0 60px rgba(52, 211, 153, 0.55);
+      transform: scale(1.06);
+      z-index: 5;
+      opacity: 1;
+    }
+    .target-badge {
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #091830;
+      font-size: 0.75rem;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* MODALE ADMIN */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -229,51 +271,6 @@
       font-size: 0.92rem;
       margin-bottom: 16px;
     }
-
-    .wheel-wrap {
-      position: relative;
-      width: 310px;
-      height: 310px;
-      margin: 0 auto 18px;
-    }
-    .pointer {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 26px solid var(--gold-light);
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
-      z-index: 3;
-    }
-    canvas#wheelCanvas {
-      width: 310px;
-      height: 310px;
-      border-radius: 50%;
-      border: 4px solid var(--gold);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-    }
-
-    .result-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(52, 211, 153, 0.14);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      display: none;
-    }
-    .result-box.show { display: block; }
-    .result-box .target-name {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--gold-light);
-      margin-top: 4px;
-    }
-
-    /* ADMIN */
     textarea {
       width: 100%;
       min-height: 150px;
@@ -309,8 +306,8 @@
 </head>
 <body>
   <header>
-    <h1>FrenchGiving — Père Noël Secret</h1>
-    <p>Clique sur ton prénom pour retourner ta carte Crados et lancer la roue du tirage</p>
+    <h1>FriendGiving — Père Noël Secret</h1>
+    <p>Clique sur ton prénom : les autres cases scintillent pour désigner la personne à gâter</p>
   </header>
 
   <div class="toolbar">
@@ -318,31 +315,12 @@
     <button class="btn btn-danger" onclick="resetDraws()">Réinitialiser les tirages</button>
   </div>
 
+  <section class="banner-result" id="resultBanner">
+    <div id="resultBannerText"></div>
+    <button class="btn" onclick="clearResultBanner()">Masquer</button>
+  </section>
+
   <main class="wall" id="wall"></main>
-
-  <!-- MODALE ROUE -->
-  <div class="modal-backdrop" id="wheelModal">
-    <div class="modal">
-      <h2 id="wheelTitle">Tirage</h2>
-      <p class="sub" id="wheelSub">Les personnes déjà tirées apparaissent en grisé sur la roue.</p>
-
-      <div class="wheel-wrap">
-        <div class="pointer"></div>
-        <canvas id="wheelCanvas" width="310" height="310"></canvas>
-      </div>
-
-      <button class="btn btn-gold" id="spinBtn" onclick="spinWheel()">Lancer la roue</button>
-
-      <div class="result-box" id="resultBox">
-        <div>Tu dois offrir un cadeau à :</div>
-        <div class="target-name" id="resultName">—</div>
-      </div>
-
-      <div style="margin-top: 14px;">
-        <button class="btn" onclick="closeWheel()">Fermer</button>
-      </div>
-    </div>
-  </div>
 
   <!-- MODALE ADMIN -->
   <div class="modal-backdrop" id="adminModal">
@@ -358,31 +336,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'frenchgiving_secret_santa_v1';
+    const STORAGE_KEY = 'friendgiving_secret_santa_v2';
     const DEFAULT_NAMES = [
       'Alice', 'Lucas', 'Chloé', 'Mathis',
       'Léa', 'Hugo', 'Camille', 'Théo',
       'Manon', 'Nathan', 'Inès', 'Enzo'
     ];
 
-    const CRADOS_CARDS = [
-      { title: 'Morve-Cool', bg: '#7c3aed', skin: '#86efac', accent: '#f43f5e' },
-      { title: 'Bave-Man', bg: '#2563eb', skin: '#fde047', accent: '#38bdf8' },
-      { title: 'Pustule-Star', bg: '#db2777', skin: '#fca5a5', accent: '#a3e635' },
-      { title: 'Chaussette-Z', bg: '#0d9488', skin: '#fcd34d', accent: '#fb7185' },
-      { title: 'Rot-Boogie', bg: '#ea580c', skin: '#bef264', accent: '#facc15' },
-      { title: 'Crasse-Kid', bg: '#4f46e5', skin: '#f9a8d4', accent: '#22d3ee' }
-    ];
-
-    const SLICE_COLORS = [
-      '#0284c7', '#1d4ed8', '#0e7490', '#2563eb',
-      '#0369a1', '#3b82f6', '#0f766e', '#4338ca'
-    ];
-
     let data = loadData();
-    let currentGiver = null;
-    let wheelAngle = 0;
-    let isSpinning = false;
+    let cardRevealLock = false;
+    let highlightedTarget = null;
 
     function loadData() {
       try {
@@ -399,41 +362,22 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
 
-    function getCradosSvg(index) {
-      const c = CRADOS_CARDS[index % CRADOS_CARDS.length];
-      return `
-        <svg class="crados-svg" viewBox="0 0 80 80" aria-hidden="true">
-          <rect x="4" y="4" width="72" height="72" rx="14" fill="${c.bg}" stroke="#ffe08a" stroke-width="3"/>
-          <circle cx="40" cy="40" r="22" fill="${c.skin}" stroke="#111" stroke-width="2.5"/>
-          <circle cx="32" cy="34" r="5" fill="#fff" stroke="#111" stroke-width="2"/>
-          <circle cx="49" cy="34" r="6" fill="#fff" stroke="#111" stroke-width="2"/>
-          <circle cx="33" cy="35" r="2" fill="#111"/>
-          <circle cx="48" cy="33" r="2.2" fill="#111"/>
-          <path d="M28 50 Q40 60 52 48" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-          <path d="M36 44 Q38 56 35 61" fill="none" stroke="${c.accent}" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="22" cy="22" r="4" fill="${c.accent}"/>
-          <circle cx="60" cy="58" r="3.5" fill="#ffe08a"/>
-        </svg>
-      `;
-    }
-
     function renderWall() {
       const wall = document.getElementById('wall');
       wall.innerHTML = data.names.map((name, i) => {
         const hasDrawn = Boolean(data.assignments[name]);
-        const cardInfo = CRADOS_CARDS[i % CRADOS_CARDS.length];
+        const isChosen = highlightedTarget === name;
         return `
-          <div class="card-scene ${hasDrawn ? 'has-drawn' : ''}">
+          <div class="card-scene ${hasDrawn ? 'has-drawn' : ''} ${isChosen ? 'chosen-target' : ''}" id="scene-${i}">
             <div class="card-3d" id="card-${i}" onclick="onCardClick(${i})">
               <div class="card-face card-front">
                 <div class="name">${escapeHtml(name)}</div>
                 <div class="status">${hasDrawn ? 'A déjà tiré' : 'Clique pour tirer'}</div>
+                ${isChosen ? '<div class="target-badge">★ Désigné(e) !</div>' : ''}
               </div>
               <div class="card-face card-back">
-                <div class="crados-player-tag">${escapeHtml(name)}</div>
-                ${getCradosSvg(i)}
-                <div class="crados-label">${cardInfo.title}</div>
-                <div class="crados-hint">Carte figée 3s...</div>
+                <div class="card-back-name">${escapeHtml(name)}</div>
+                <div class="card-back-hint">Tirage en cours...</div>
               </div>
             </div>
           </div>
@@ -447,34 +391,6 @@
       }[m]));
     }
 
-    let cardRevealLock = false;
-
-    function onCardClick(index) {
-      if (cardRevealLock) return;
-      cardRevealLock = true;
-
-      const name = data.names[index];
-      const cardEl = document.getElementById(`card-${index}`);
-      if (cardEl) {
-        cardEl.classList.remove('flipped', 'saloon-spin');
-        void cardEl.offsetWidth;
-        cardEl.classList.add('saloon-spin');
-      }
-
-      // 1800ms de rotation façon portes de saloon + 3000ms figé sur la carte Crados = 4800ms
-      setTimeout(() => {
-        if (cardEl) {
-          cardEl.classList.remove('saloon-spin');
-          cardEl.classList.add('flipped');
-        }
-      }, 1800);
-
-      setTimeout(() => {
-        cardRevealLock = false;
-        openWheelFor(name);
-      }, 4800);
-    }
-
     function getTakenTargets() {
       return new Set(Object.values(data.assignments));
     }
@@ -484,129 +400,93 @@
       return data.names.filter(n => n !== giver && !taken.has(n));
     }
 
-    function openWheelFor(giver) {
-      currentGiver = giver;
-      document.getElementById('wheelTitle').textContent = `Tirage de ${giver}`;
-      const resultBox = document.getElementById('resultBox');
-      const spinBtn = document.getElementById('spinBtn');
-
-      if (data.assignments[giver]) {
-        document.getElementById('wheelSub').textContent = 'Tu as déjà effectué ton tirage.';
-        document.getElementById('resultName').textContent = data.assignments[giver];
-        resultBox.classList.add('show');
-        spinBtn.style.display = 'none';
-      } else {
-        document.getElementById('wheelSub').textContent = 'Les personnes déjà tirées apparaissent grisées et ne peuvent plus tomber.';
-        resultBox.classList.remove('show');
-        spinBtn.style.display = 'inline-flex';
-        spinBtn.disabled = false;
-      }
-
-      drawWheel();
-      document.getElementById('wheelModal').classList.add('open');
-    }
-
-    function closeWheel() {
-      document.getElementById('wheelModal').classList.remove('open');
-      renderWall();
-    }
-
-    function drawWheel() {
-      const canvas = document.getElementById('wheelCanvas');
-      const ctx = canvas.getContext('2d');
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      const radius = cx - 4;
-      const count = data.names.length;
-      const arc = (2 * Math.PI) / count;
-      const taken = getTakenTargets();
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      data.names.forEach((name, i) => {
-        const start = wheelAngle + i * arc;
-        const end = start + arc;
-        const isDisabled = name === currentGiver || taken.has(name);
-
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, radius, start, end);
-        ctx.closePath();
-        ctx.fillStyle = isDisabled ? '#334155' : SLICE_COLORS[i % SLICE_COLORS.length];
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + arc / 2);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = isDisabled ? '#94a3b8' : '#ffffff';
-        ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.fillText(name, radius - 14, 5);
-        ctx.restore();
-      });
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
-      ctx.fillStyle = '#091830';
-      ctx.fill();
-      ctx.strokeStyle = '#ffe08a';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-
-    function spinWheel() {
-      if (isSpinning || !currentGiver || data.assignments[currentGiver]) return;
-
-      const eligible = getEligibleTargets(currentGiver);
-      if (eligible.length === 0) {
-        alert('Plus personne de disponible ! Réinitialisez les tirages si besoin.');
-        return;
-      }
-
-      // Logique anti-impasse pour éviter que le dernier joueur ne tombe sur lui-même
-      const remainingGivers = data.names.filter(n => !data.assignments[n] && n !== currentGiver);
+    function pickTargetFor(giver) {
+      const eligible = getEligibleTargets(giver);
+      if (eligible.length === 0) return null;
+      const remainingGivers = data.names.filter(n => !data.assignments[n] && n !== giver);
       let chosen = eligible[Math.floor(Math.random() * eligible.length)];
       if (remainingGivers.length === 1 && eligible.includes(remainingGivers[0])) {
         chosen = remainingGivers[0];
       }
+      return chosen;
+    }
 
-      const targetIndex = data.names.indexOf(chosen);
-      const count = data.names.length;
-      const arc = (2 * Math.PI) / count;
-      const pointerAngle = -Math.PI / 2;
-      const sliceCenter = targetIndex * arc + arc / 2;
-      const targetMod = (pointerAngle - sliceCenter + 4 * Math.PI) % (2 * Math.PI);
-      const currentMod = ((wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-      const extraSpins = 6 * 2 * Math.PI;
-      const delta = extraSpins + ((targetMod - currentMod + 2 * Math.PI) % (2 * Math.PI));
+    function clearResultBanner() {
+      document.getElementById('resultBanner').classList.remove('show');
+    }
 
-      const startAngle = wheelAngle;
-      const duration = 3600;
-      const startTime = performance.now();
-      isSpinning = true;
-      document.getElementById('spinBtn').disabled = true;
+    function onCardClick(index) {
+      if (cardRevealLock) return;
+      const giver = data.names[index];
 
-      function animate(now) {
-        const t = Math.min((now - startTime) / duration, 1);
-        const eased = 1 - Math.pow(1 - t, 3);
-        wheelAngle = startAngle + delta * eased;
-        drawWheel();
-        if (t < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          isSpinning = false;
-          data.assignments[currentGiver] = chosen;
-          saveData();
-          document.getElementById('resultName').textContent = chosen;
-          document.getElementById('resultBox').classList.add('show');
-          document.getElementById('spinBtn').style.display = 'none';
-          launchConfetti();
-        }
+      if (data.assignments[giver]) {
+        const existingTarget = data.assignments[giver];
+        highlightedTarget = existingTarget;
+        renderWall();
+        const banner = document.getElementById('resultBanner');
+        document.getElementById('resultBannerText').innerHTML =
+          `<strong>${escapeHtml(giver)}</strong> a déjà tiré : <strong>${escapeHtml(existingTarget)}</strong>`;
+        banner.classList.add('show');
+        return;
       }
-      requestAnimationFrame(animate);
+
+      const chosen = pickTargetFor(giver);
+      if (!chosen) {
+        alert('Plus personne de disponible ! Réinitialisez les tirages si besoin.');
+        return;
+      }
+
+      cardRevealLock = true;
+      highlightedTarget = null;
+      clearResultBanner();
+
+      const cardEl = document.getElementById(`card-${index}`);
+      if (cardEl) {
+        cardEl.classList.remove('flipped', 'saloon-spin');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('saloon-spin');
+      }
+
+      setTimeout(() => {
+        if (cardEl) {
+          cardEl.classList.remove('saloon-spin');
+          cardEl.classList.add('flipped');
+        }
+      }, 1800);
+
+      // Scintillement des autres cases pour simuler le tirage
+      setTimeout(() => {
+        const candidates = data.names
+          .map((n, idx) => ({ name: n, idx }))
+          .filter(item => item.name !== giver);
+
+        let ticks = 0;
+        const maxTicks = 18;
+        const shimmerInterval = setInterval(() => {
+          document.querySelectorAll('.card-scene.shimmer').forEach(el => el.classList.remove('shimmer'));
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          const sceneEl = document.getElementById(`scene-${pick.idx}`);
+          if (sceneEl) sceneEl.classList.add('shimmer');
+          ticks++;
+
+          if (ticks >= maxTicks) {
+            clearInterval(shimmerInterval);
+            document.querySelectorAll('.card-scene.shimmer').forEach(el => el.classList.remove('shimmer'));
+
+            data.assignments[giver] = chosen;
+            saveData();
+            highlightedTarget = chosen;
+            renderWall();
+
+            const banner = document.getElementById('resultBanner');
+            document.getElementById('resultBannerText').innerHTML =
+              `<strong>${escapeHtml(giver)}</strong> doit offrir un cadeau à <strong>${escapeHtml(chosen)}</strong> !`;
+            banner.classList.add('show');
+            launchConfetti();
+            cardRevealLock = false;
+          }
+        }, 120);
+      }, 2200);
     }
 
     function launchConfetti() {
@@ -637,6 +517,8 @@
         return;
       }
       data = { names, assignments: {} };
+      highlightedTarget = null;
+      clearResultBanner();
       saveData();
       closeAdmin();
       renderWall();
@@ -645,6 +527,8 @@
     function resetDraws() {
       if (!confirm('Réinitialiser tous les tirages ?')) return;
       data.assignments = {};
+      highlightedTarget = null;
+      clearResultBanner();
       saveData();
       renderWall();
     }
