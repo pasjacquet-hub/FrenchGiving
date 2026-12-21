@@ -14,7 +14,7 @@
       --accent: #38bdf8;
       --pink: #fb7185;
       --green: #34d399;
-      --glass: rgba(10, 25, 50, 0.72);
+      --glass: rgba(10, 25, 50, 0.78);
       --border: rgba(125, 211, 252, 0.35);
       --text: #f0f7ff;
       --muted: #94b3d4;
@@ -58,6 +58,13 @@
       margin-bottom: 24px;
     }
 
+    .admin-only {
+      display: none !important;
+    }
+    body.is-admin .admin-only {
+      display: inline-flex !important;
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -87,7 +94,7 @@
       color: #fecdd3;
     }
 
-    /* BANDEAU RÉSULTAT */
+    /* BANDEAU RÉSULTAT (sans bouton Masquer) */
     .banner-result {
       max-width: 1120px;
       margin: 0 auto 20px;
@@ -97,7 +104,8 @@
       border: 2px solid var(--gold-light);
       display: none;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      text-align: center;
       gap: 14px;
       flex-wrap: wrap;
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
@@ -172,12 +180,8 @@
       color: #bae6fd;
     }
     .card-scene.has-drawn .card-front {
-      opacity: 0.72;
-      border-color: rgba(52, 211, 153, 0.4);
-    }
-    .card-scene.has-drawn .card-front .status {
-      background: rgba(52, 211, 153, 0.2);
-      color: #a7f3d0;
+      opacity: 0.85;
+      border-color: rgba(52, 211, 153, 0.35);
     }
 
     .card-back {
@@ -238,7 +242,62 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
-    /* MODALE ADMIN */
+    /* ÉCRAN D'ACCÈS (CODE COMMUN / ADMIN) */
+    #authGate {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.25), transparent 40%),
+        linear-gradient(160deg, var(--bg-dark) 0%, var(--bg-mid) 55%, var(--bg-light) 100%);
+    }
+    #authGate.hidden { display: none; }
+    .gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .gate-card h2 {
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      font-size: 1.5rem;
+    }
+    .gate-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .gate-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .gate-input:focus { border-color: var(--gold-light); }
+    .gate-error {
+      color: #fecdd3;
+      font-size: 0.85rem;
+      min-height: 20px;
+      margin-top: 8px;
+    }
+
+    /* MODALES */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -254,7 +313,7 @@
 
     .modal {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       background: linear-gradient(160deg, #0f274a 0%, #091830 100%);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -269,7 +328,7 @@
     .modal .sub {
       color: var(--muted);
       font-size: 0.92rem;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     textarea {
       width: 100%;
@@ -283,6 +342,44 @@
       margin: 12px 0;
       outline: none;
     }
+    .summary-stats {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .stat-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .stat-pill strong { color: var(--gold-light); }
+    .summary-list {
+      text-align: left;
+      max-height: 240px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+    .summary-list .empty { color: var(--muted); font-style: italic; text-align: center; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.15);
+      padding: 4px 0;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-arrow { color: var(--gold-light); font-weight: 700; }
+
     .admin-actions {
       display: flex;
       gap: 10px;
@@ -305,28 +402,61 @@
   </style>
 </head>
 <body>
+  <!-- ÉCRAN D'ACCÈS -->
+  <div id="authGate">
+    <form class="gate-card" onsubmit="handleAccessSubmit(event)">
+      <h2>FriendGiving</h2>
+      <p>Entre le code d'accès communiqué pour participer au tirage</p>
+      <input
+        id="accessCodeInput"
+        class="gate-input"
+        type="password"
+        placeholder="Code d'accès"
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="btn btn-gold" style="width:100%;">Entrer</button>
+      <div class="gate-error" id="gateError"></div>
+    </form>
+  </div>
+
   <header>
     <h1>FriendGiving — Père Noël Secret</h1>
     <p>Clique sur ton prénom</p>
   </header>
 
   <div class="toolbar">
-    <button class="btn" onclick="openAdmin()">Gérer les participants</button>
-    <button class="btn btn-danger" onclick="resetDraws()">Réinitialiser les tirages</button>
+    <button class="btn btn-gold admin-only" onclick="openSummary()">Résumé des tirages</button>
+    <button class="btn admin-only" onclick="openAdmin()">Gérer les participants</button>
+    <button class="btn btn-danger admin-only" onclick="resetDraws()">Réinitialiser les tirages</button>
+    <button class="btn admin-only" onclick="lockSession()">Verrouiller</button>
   </div>
 
   <section class="banner-result" id="resultBanner">
     <div id="resultBannerText"></div>
-    <button class="btn" onclick="clearResultBanner()">Masquer</button>
   </section>
 
   <main class="wall" id="wall"></main>
+
+  <!-- MODALE RÉSUMÉ (ADMIN SEULEMENT) -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="modal">
+      <h2>Résumé des tirages</h2>
+      <p class="sub">Vue réservée à l'organisateur</p>
+      <div class="summary-stats" id="summaryStats"></div>
+      <div class="summary-list" id="summaryList"></div>
+      <div class="admin-actions">
+        <button class="btn btn-gold" onclick="copySummary()">Copier le résumé</button>
+        <button class="btn" onclick="closeSummary()">Fermer</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODALE ADMIN -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
       <h2>Liste des participants</h2>
-      <p class="sub">Un prénom par ligne. Modifier la liste réinitialise les tirages en cours.</p>
+      <p class="sub">Un prénom par ligne. Les tirages déjà effectués sont conservés et les nouveaux participants s'ajoutent au mur.</p>
       <textarea id="participantsInput"></textarea>
       <div class="admin-actions">
         <button class="btn btn-gold" onclick="saveParticipants()">Enregistrer</button>
@@ -336,7 +466,14 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'friendgiving_secret_santa_v2';
+    const STORAGE_KEY = 'friendgiving_secret_santa_v3';
+    const ROLE_KEY = 'friendgiving_role_v1';
+
+    // Code commun à communiquer aux participants (accès utilisateur uniquement)
+    const USER_ACCESS_CODE = 'NOEL2026';
+    // Code administrateur (réservé à l'organisateur pour voir Résumé, Gérer et Réinitialiser)
+    const ADMIN_ACCESS_CODE = 'ADMIN-FG-2026';
+
     const DEFAULT_NAMES = [
       'Alice', 'Lucas', 'Chloé', 'Mathis',
       'Léa', 'Hugo', 'Camille', 'Théo',
@@ -346,6 +483,53 @@
     let data = loadData();
     let cardRevealLock = false;
     let highlightedTarget = null;
+    let currentRole = sessionStorage.getItem(ROLE_KEY) || null;
+
+    function applyRole() {
+      const gate = document.getElementById('authGate');
+      if (currentRole === 'admin') {
+        document.body.classList.add('is-admin');
+        gate.classList.add('hidden');
+      } else if (currentRole === 'user') {
+        document.body.classList.remove('is-admin');
+        gate.classList.add('hidden');
+      } else {
+        document.body.classList.remove('is-admin');
+        gate.classList.remove('hidden');
+      }
+    }
+
+    function handleAccessSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('accessCodeInput');
+      const err = document.getElementById('gateError');
+      const code = input.value.trim();
+
+      if (code === ADMIN_ACCESS_CODE) {
+        currentRole = 'admin';
+        sessionStorage.setItem(ROLE_KEY, 'admin');
+        err.textContent = '';
+        input.value = '';
+        applyRole();
+      } else if (code.toUpperCase() === USER_ACCESS_CODE.toUpperCase()) {
+        currentRole = 'user';
+        sessionStorage.setItem(ROLE_KEY, 'user');
+        err.textContent = '';
+        input.value = '';
+        applyRole();
+      } else {
+        err.textContent = 'Code incorrect. Vérifie auprès de l\'organisateur.';
+        input.select();
+      }
+    }
+
+    function lockSession() {
+      currentRole = null;
+      sessionStorage.removeItem(ROLE_KEY);
+      closeSummary();
+      closeAdmin();
+      applyRole();
+    }
 
     function loadData() {
       try {
@@ -356,31 +540,6 @@
         }
       } catch (e) {}
       return { names: [...DEFAULT_NAMES], assignments: {} };
-    }
-
-    const CONTROL_EMAIL = 'jacattack69@yahoo.fr';
-    const CONTROL_WEBHOOK_URL = `https://formsubmit.co/ajax/${encodeURIComponent(CONTROL_EMAIL)}`;
-
-    function sendControlEmail(giver, chosen) {
-      const summary = Object.entries(data.assignments)
-        .map(([from, to]) => `${from} -> ${to}`)
-        .join(' | ');
-
-      const payload = {
-        _subject: `FriendGiving — Contrôle tirage : ${giver} -> ${chosen}`,
-        tireur: giver,
-        cadeau_pour: chosen,
-        associations_completes: summary,
-        date: new Date().toISOString()
-      };
-
-      fetch(CONTROL_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
-      }).catch(() => {
-        // En cas de blocage réseau ou première activation FormSubmit, pas d'erreur bloquante
-      });
     }
 
     function saveData() {
@@ -429,11 +588,19 @@
       const eligible = getEligibleTargets(giver);
       if (eligible.length === 0) return null;
       const remainingGivers = data.names.filter(n => !data.assignments[n] && n !== giver);
-      let chosen = eligible[Math.floor(Math.random() * eligible.length)];
-      if (remainingGivers.length === 1 && eligible.includes(remainingGivers[0])) {
-        chosen = remainingGivers[0];
+
+      // Si un seul autre tireur reste et qu'il n'a pas encore été tiré, éviter de le piéger sur lui-même
+      if (remainingGivers.length === 1) {
+        const lastGiver = remainingGivers[0];
+        const taken = getTakenTargets();
+        const lastGiverIsStillTarget = !taken.has(lastGiver);
+        if (lastGiverIsStillTarget && eligible.includes(lastGiver) && eligible.length > 1) {
+          const withoutLast = eligible.filter(n => n !== lastGiver);
+          return withoutLast[Math.floor(Math.random() * withoutLast.length)];
+        }
       }
-      return chosen;
+
+      return eligible[Math.floor(Math.random() * eligible.length)];
     }
 
     function clearResultBanner() {
@@ -441,7 +608,7 @@
     }
 
     function onCardClick(index) {
-      if (cardRevealLock) return;
+      if (cardRevealLock || !currentRole) return;
       const giver = data.names[index];
 
       if (data.assignments[giver]) {
@@ -457,7 +624,7 @@
 
       const chosen = pickTargetFor(giver);
       if (!chosen) {
-        alert('Plus personne de disponible ! Réinitialisez les tirages si besoin.');
+        alert('Plus personne de disponible !');
         return;
       }
 
@@ -479,7 +646,6 @@
         }
       }, 1800);
 
-      // Scintillement des autres cases pour simuler le tirage
       setTimeout(() => {
         const candidates = data.names
           .map((n, idx) => ({ name: n, idx }))
@@ -500,7 +666,6 @@
 
             data.assignments[giver] = chosen;
             saveData();
-            sendControlEmail(giver, chosen);
             highlightedTarget = chosen;
             renderWall();
 
@@ -528,7 +693,54 @@
       }
     }
 
+    // --- RÉSUMÉ ADMIN ---
+    function openSummary() {
+      if (currentRole !== 'admin') return;
+      const entries = Object.entries(data.assignments);
+      const total = data.names.length;
+      const done = entries.length;
+      const remaining = Math.max(0, total - done);
+
+      document.getElementById('summaryStats').innerHTML = `
+        <div class="stat-pill">Tirages effectués : <strong>${done} / ${total}</strong></div>
+        <div class="stat-pill">Restant à participer : <strong>${remaining}</strong></div>
+      `;
+
+      const listEl = document.getElementById('summaryList');
+      if (done === 0) {
+        listEl.innerHTML = '<div class="empty">Aucun tirage effectué pour le moment.</div>';
+      } else {
+        listEl.innerHTML = entries
+          .map(([from, to]) => `
+            <div class="summary-row">
+              <span>${escapeHtml(from)}</span>
+              <span class="summary-arrow">→</span>
+              <span><strong>${escapeHtml(to)}</strong></span>
+            </div>
+          `).join('');
+      }
+
+      document.getElementById('summaryModal').classList.add('open');
+    }
+
+    function closeSummary() {
+      document.getElementById('summaryModal').classList.remove('open');
+    }
+
+    function copySummary() {
+      if (currentRole !== 'admin') return;
+      const entries = Object.entries(data.assignments);
+      const remaining = Math.max(0, data.names.length - entries.length);
+      const lines = entries.map(([from, to]) => `${from} -> ${to}`);
+      lines.push(`---`);
+      lines.push(`Restant à participer : ${remaining}`);
+      navigator.clipboard?.writeText(lines.join('\n'));
+      alert('Résumé copié dans le presse-papiers.');
+    }
+
+    // --- ADMIN ---
     function openAdmin() {
+      if (currentRole !== 'admin') return;
       document.getElementById('participantsInput').value = data.names.join('\n');
       document.getElementById('adminModal').classList.add('open');
     }
@@ -536,21 +748,37 @@
       document.getElementById('adminModal').classList.remove('open');
     }
     function saveParticipants() {
+      if (currentRole !== 'admin') return;
       const raw = document.getElementById('participantsInput').value;
       const names = [...new Set(raw.split('\n').map(s => s.trim()).filter(Boolean))];
       if (names.length < 2) {
         alert('Il faut au moins 2 participants.');
         return;
       }
-      data = { names, assignments: {} };
-      highlightedTarget = null;
-      clearResultBanner();
+
+      const nameSet = new Set(names);
+      const preservedAssignments = {};
+      const usedTargets = new Set();
+
+      Object.entries(data.assignments || {}).forEach(([giver, target]) => {
+        if (nameSet.has(giver) && nameSet.has(target) && giver !== target && !usedTargets.has(target)) {
+          preservedAssignments[giver] = target;
+          usedTargets.add(target);
+        }
+      });
+
+      data = { names, assignments: preservedAssignments };
+      if (highlightedTarget && !nameSet.has(highlightedTarget)) {
+        highlightedTarget = null;
+        clearResultBanner();
+      }
       saveData();
       closeAdmin();
       renderWall();
     }
 
     function resetDraws() {
+      if (currentRole !== 'admin') return;
       if (!confirm('Réinitialiser tous les tirages ?')) return;
       data.assignments = {};
       highlightedTarget = null;
@@ -559,6 +787,7 @@
       renderWall();
     }
 
+    applyRole();
     renderWall();
   </script>
 </body>
