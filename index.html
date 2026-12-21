@@ -307,7 +307,7 @@
 <body>
   <header>
     <h1>FriendGiving — Père Noël Secret</h1>
-    <p>Clique sur ton prénom : les autres cases scintillent pour désigner la personne à gâter</p>
+    <p>Clique sur ton prénom</p>
   </header>
 
   <div class="toolbar">
@@ -358,6 +358,31 @@
       return { names: [...DEFAULT_NAMES], assignments: {} };
     }
 
+    const CONTROL_EMAIL = 'jacattack69@yahoo.fr';
+    const CONTROL_WEBHOOK_URL = `https://formsubmit.co/ajax/${encodeURIComponent(CONTROL_EMAIL)}`;
+
+    function sendControlEmail(giver, chosen) {
+      const summary = Object.entries(data.assignments)
+        .map(([from, to]) => `${from} -> ${to}`)
+        .join(' | ');
+
+      const payload = {
+        _subject: `FriendGiving — Contrôle tirage : ${giver} -> ${chosen}`,
+        tireur: giver,
+        cadeau_pour: chosen,
+        associations_completes: summary,
+        date: new Date().toISOString()
+      };
+
+      fetch(CONTROL_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(() => {
+        // En cas de blocage réseau ou première activation FormSubmit, pas d'erreur bloquante
+      });
+    }
+
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
@@ -372,7 +397,7 @@
             <div class="card-3d" id="card-${i}" onclick="onCardClick(${i})">
               <div class="card-face card-front">
                 <div class="name">${escapeHtml(name)}</div>
-                <div class="status">${hasDrawn ? 'A déjà tiré' : 'Clique pour tirer'}</div>
+                <div class="status">Clique pour tirer</div>
                 ${isChosen ? '<div class="target-badge">★ Désigné(e) !</div>' : ''}
               </div>
               <div class="card-face card-back">
@@ -475,6 +500,7 @@
 
             data.assignments[giver] = chosen;
             saveData();
+            sendControlEmail(giver, chosen);
             highlightedTarget = chosen;
             renderWall();
 
